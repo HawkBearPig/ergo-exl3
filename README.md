@@ -59,7 +59,7 @@ up_proj    222222223333223333333333333333333344343433333333333333334333333
 down_proj  333333333333333333433443333333433444443433333333333333333333333
 ```
 
-Although attention and the shared expert hold just 2% of total parameters, every decoded token reads all of them, so narrowing them from 6 to 5 bits trims per-token weight traffic by about 9%. Dropping from 3.25 bpw to 3.08 bpw also frees 5.5 GiB on every Spark. When each node is nearly full, freeing 5.5 GiB/node triples the usable shared context pool from 159K tokens to 491K tokens.
+Although attention and the shared expert hold just 2% of total parameters, every decoded token reads all of them, so narrowing them from 6 to 5 bits trims per-token weight traffic by about 7%. Dropping from 3.25 bpw to 3.08 bpw also frees 5.5 GiB on every Spark. When each node is nearly full, freeing 5.5 GiB/node triples the usable shared context pool from 159K tokens to 491K tokens.
 
 ### Calibration mix and MoE token starvation
 
@@ -114,7 +114,7 @@ Residual-stream drift across depth tracks MXFP4 closely from start to finish:
 | Ergo-EXL3-3.08bpw | 2.6% | 5.0% | 6.4% | 7.5% | 8.6% | 6.3% | 13.0% | 17.1% |
 | Amazon MXFP4 | 3.1% | 5.0% | 7.1% | 7.0% | 8.7% | 6.4% | 12.6% | 17.9% |
 
-Overall, the 3.08 bpw pack takes about a 14% KL hit relative to its 3.25 bpw sibling (`0.0237` vs. `0.0208`), yet still edges out Amazon's 30%-larger MXFP4 checkpoint (`0.0250`), winning on chat and source code, tying on tool calls, and trailing slightly on RFC 9110 and 19th-century fiction.
+Overall, the 3.08 bpw pack takes about a 14% KL hit relative to its 3.25 bpw sibling (`0.0237` vs. `0.0208`), yet still edges out Amazon's 44%-larger MXFP4 checkpoint (`0.0250`), winning on chat and source code, tying on tool calls, and trailing slightly on RFC 9110 and 19th-century fiction.
 
 Teacher-forced metrics like these have obvious limits: BF16 scores a perplexity of 1.08 to 1.14 on the public source files, RFC 9110, and classic novels because it largely memorized them during pretraining (so the chat and tool-call slices carry most of the real signal), and next-token KL on static text is different from multi-step task accuracy. Once deployed across the four DGX Sparks under `dgpp`, the 3.08 bpw pack decodes single requests at 32 to 50 tok/s, solves 157/164 HumanEval problems, and scores 292/300 on GSM8K; full throughput and task tables are in [dgpp's benchmarks](https://github.com/HawkBearPig/dgpp/blob/master/docs/benchmarks.md). Because 3.08 bpw is also the checkpoint other runtime developers have picked up, it's the recipe packaged here.
 
@@ -220,7 +220,7 @@ Wall-clock timings from the clean December 7 validation pod:
 
 Within each 13.1-minute MoE layer, the EXL3 quantizer accounts for 88% of wall time, with the remaining 12% split between forward passes and writing the shard to disk. Running the 31-minute MXFP4 baseline evaluation concurrently in the background added roughly 2.5 minutes to each of the three layer builds it overlapped; the pack's own evaluation trailed the build and finished while `finish.py` was computing final checksums.
 
-At Runpod's December 7, 2026 on-demand pricing ($9.29/hr for the B300 plus $0.55/hr for 4 TB of pod disk), the 14h 33m setup and build comes to about $143. For comparison, my initial exploratory B300 pod (billed at $10.49/hr earlier that week) ran for about 45 hours (~$477 total), covering the 64-layer sensitivity survey, calibration ablations, the 3.25 bpw and 3.23 bpw packs, this 3.08 bpw pack, and one run I stopped partway through.
+At Runpod's December 7, 2026 on-demand pricing ($9.29/hr for the B300 plus $0.55/hr for 4 TB of pod disk), the 14h 33m setup and build comes to about $143. For comparison, my initial exploratory B300 pod (billed at $10.49/hr the week before) ran for about 45 hours (~$477 total), covering the 64-layer sensitivity survey, calibration ablations, the 3.25 bpw and 3.23 bpw packs, this 3.08 bpw pack, and one run I stopped partway through.
 
 ## Repository layout
 
@@ -252,4 +252,4 @@ The initial research and quantization builds were independent and self-funded. A
 
 ## License
 
-The quantized weights derive from Amazon Ergo and are distributed under the Amazon Ergo Open-Weights License and its Acceptable Use Policy. Quantization uses [exllamav3](https://github.com/turboderp-org/exllamav3) by turboderp (MIT License).
+The quantized weights derive from Amazon Ergo and are distributed under the Amazon Ergo Open-Weights License and its Acceptable Use Policy. Quantization uses [exllamav3](https://github.com/turboderp-org/exllamav3) by turboderp (MIT License). The scripts in this repository are released under the [Apache License 2.0](LICENSE).
