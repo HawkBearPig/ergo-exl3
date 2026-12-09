@@ -12,7 +12,7 @@ Getting from a 2.2 TB checkpoint to a fast 435 GB pack took a custom quantizatio
 |---|---|
 | Source model | [Amazon-FMR/Ergo-bf16](https://huggingface.co/Amazon-FMR/Ergo-bf16) (1.1T parameters, 2.2 TB) |
 | Quantized output | [HawkBearPig/Ergo-EXL3-3.08bpw](https://huggingface.co/HawkBearPig/Ergo-EXL3-3.08bpw) (435 GB across 65 `safetensors` weight files) |
-| Build hardware | 1 × NVIDIA B300 (268 GiB VRAM), 503 GB host RAM, 4 TB pod disk, [deployed on Runpod](https://console.runpod.io/deploy?gpu=B300&utm_source=stephen-hawkins&utm_medium=creator&utm_campaign=b300-supply-dec2026&utm_content=ergo-quantization) |
+| Build hardware | 1 × NVIDIA B300 (268 GiB VRAM), 503 GB host RAM, 4 TB pod disk, [deployed on Runpod](https://get.runpod.io/stephen-b300-dec2026) |
 | Calibration set | 720 rows of 2,048 tokens (general text/code, chat-templated instruction data, tool-call traces) |
 | Quantization pace | 13.1 minutes per MoE layer across 64 layers |
 | End-to-end build time | 14 h 33 min on a fresh pod (8 min 58 s setup + 14 h 24 min build and parallel eval) |
@@ -133,7 +133,7 @@ If you only want to build and evaluate the EXL3 pack without downloading Amazon'
 
 ### Pod configuration
 
-Open Runpod's [B300 deployment page](https://console.runpod.io/deploy?gpu=B300&utm_source=stephen-hawkins&utm_medium=creator&utm_campaign=b300-supply-dec2026&utm_content=ergo-quantization) and match the tested settings below:
+Open Runpod's [B300 deployment page](https://get.runpod.io/stephen-b300-dec2026) and match the tested settings below:
 
 | Setting | Tested configuration |
 |---|---|
